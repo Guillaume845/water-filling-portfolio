@@ -1,0 +1,17 @@
+wrote figures/units_bug.png
+
+price-covariance problem, 2019 (4 assets)
+asset | std of price ($) | std of daily returns (annualized) | weight at r0=0.7 max r
+NFLX | 34.6 | 0.347 | 0.089
+MSFT | 15.0 | 0.199 | 0.000
+BA | 24.5 | 0.290 | 0.011
+AIR | 4.7 | 0.338 | 0.899
+return of the optimal portfolio for r0 in [0, 0.6]: 0.1997 to 0.2107 (prices), 0.0710 to 0.4810 (returns)
+wrote figures/frontier.png
+
+portfolio | 2015-2019 return / vol | 2020 return | 2020 vol | max drawdown 2020 | holdings
+minimum variance | 12.1% / 11.0% | +7.8% | 29.9% | -31.4% | KO 24%, MCD 14%, JNJ 10%
+middle of the frontier | 29.5% / 15.7% | +37.1% | 36.2% | -30.2% | MCD 31%, UNH 18%, AMZN 15%
+highest return | 59.1% / 42.7% | +118.0% | 57.8% | -37.5% | NVDA 100%
+equal weights | 19.5% / 13.9% | +16.4% | 34.0% | -31.5% | AAPL 4%, MSFT 4%, AMZN 4%
+wrote figures/out_of_sample_2020.png

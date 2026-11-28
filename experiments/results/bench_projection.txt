@@ -1,0 +1,16 @@
+secant     overall failure rate 24.1%  worst cell 100%
+bisection  overall failure rate 0.0%  worst cell 0%
+illinois   overall failure rate 0.0%  worst cell 0%
+newton     overall failure rate 0.0%  worst cell 0%
+wrote figures/projection_failures.png
+wrote figures/secant_stall.png
+stall example: secant stops after 100 its, sum(x) = 0.1742, |kappa - kappa*| = 5.32e-03
+wrote figures/projection_speed.png
+
+| method | n=1e1 | n=1e2 | n=1e3 | n=1e4 | n=1e5 | n=1e6 |
+| secant (original) | 0.0676 ms (7) | 0.102 ms (4) | 0.0627 ms (3) | 0.319 ms (6) | 6.4 ms (11) | 129 ms (7) |
+| bisection | 0.278 ms (34) | 0.269 ms (32) | 0.442 ms (33) | 1.39 ms (34) | 13.4 ms (35) | 383 ms (32) |
+| Illinois | 0.069 ms (6) | 0.0539 ms (4) | 0.13 ms (4) | 0.478 ms (5) | 4.82 ms (9) | 139 ms (6) |
+| Newton, one-sided slope (Michelot) | 0.0384 ms (3) | 0.0387 ms (3) | 0.0873 ms (3) | 0.395 ms (5) | 2.54 ms (5) | 30.6 ms (4) |
+| sorting | 0.0336 ms (1) | 0.0358 ms (1) | 0.0983 ms (1) | 0.575 ms (1) | 6.97 ms (1) | 120 ms (1) |
+| random pivot | 0.183 ms (2) | 0.174 ms (7) | 0.263 ms (8) | 0.941 ms (15) | 6.33 ms (20) | 55.8 ms (14) |

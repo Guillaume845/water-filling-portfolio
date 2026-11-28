@@ -1,0 +1,22 @@
+
+Original problem, 4 assets: n=4, L=1378, mu=8.551, L/mu=161.1, support of x* = 3 assets
+  projected gradient         relative gap 1e-8 at k =   100   gap after 300: 6.4e-15
+  FISTA                      relative gap 1e-8 at k =    42   gap after 300: 6.4e-15
+  FISTA (strongly convex)    relative gap 1e-8 at k =    35   gap after 300: 6.4e-15
+  Frank-Wolfe                relative gap 1e-8 at k =     -   gap after 300: 4.9e-02
+  away-step Frank-Wolfe      relative gap 1e-8 at k =    16   gap after 300: 6.4e-15
+  mirror descent             relative gap 1e-8 at k =     -   gap after 300: 1.6e-01
+
+26 US stocks, 2015-2019 returns: n=26, L=1404, mu=0.00551, L/mu=2.548e+05, support of x* = 13 assets
+  projected gradient         relative gap 1e-8 at k =     -   gap after 3000: 2.1e-03
+  FISTA                      relative gap 1e-8 at k =     -   gap after 3000: 4.7e-07
+  FISTA (strongly convex)    relative gap 1e-8 at k =  2647   gap after 3000: 3.6e-09
+  Frank-Wolfe                relative gap 1e-8 at k =     -   gap after 3000: 7.0e-04
+  away-step Frank-Wolfe      relative gap 1e-8 at k =     -   gap after 3000: 3.4e-04
+  mirror descent             relative gap 1e-8 at k =     -   gap after 3000: 2.9e-03
+wrote figures/convergence.png
+
+step limits, 4 assets: 2/L = 1.452e-03, 2/lambda_max(plane) = 1.806e-03, observed = 1.890e-03, 2/lambda_max(face) = 2.514e-03
+eigenvalues: mu = 8.551, L = 1378; on the plane [  45.8   500.67 1107.7 ]; on the face of x* [335.08 795.49]
+wrote figures/step_size.png
+observed local rate 0.75678317, predicted 0.75678317

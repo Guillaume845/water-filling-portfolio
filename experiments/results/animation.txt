@@ -1,0 +1,2 @@
+wrote figures/water_filling.gif (3.3 MB, 76 frames)
+wrote figures/frontier.gif (1.1 MB, 40 frames)
