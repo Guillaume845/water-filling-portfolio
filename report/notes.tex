@@ -1,0 +1,247 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}[proposition]{Theorem}
+\newtheorem{lemma}[proposition]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\proj}{P_\Delta}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\title{Water filling on the simplex\\[2pt]\large Notes on projection, projected gradient and a small portfolio problem}
+\author{Guillaume Henrotte}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+These notes go with the \texttt{water-filling-portfolio} repository. The starting point was a project of the
+\emph{Optimisation et Contr\^ole} course at \'Ecole polytechnique (taught by Gr\'egoire Allaire), which I did with
+Lo\"ic Feron: project onto the probability simplex with a secant method, then use the projection inside a projected
+gradient method for a long-only portfolio. Two results were admitted in that project; they are proved here. I then
+look at why the secant method can fail silently, why a one-sided Newton method cannot, what actually controls the
+step size and the rate of projected gradient on the simplex, how fast the quadratic penalty converges, and why the
+original portfolio model ignored its own return target. Every number quoted below is produced by the scripts of
+the repository.
+\end{abstract}
+
+\section{Setting}
+The probability simplex is $\Delta = \{x\in\R^n : x_i\ge 0,\ \sum_i x_i = 1\}$, a compact convex set. For $y\in\R^n$
+we write $\proj(y) = \argmin_{x\in\Delta}\tfrac12\|x-y\|^2$ for its Euclidean projection. The portfolio problem is
+\begin{equation}\label{eq:P}
+  \min_{x\in\Delta} f(x) = \tfrac12\langle x, Qx\rangle + \tfrac1{2\eta}\big(\langle r,x\rangle - r_0\big)^2,
+\end{equation}
+with $Q$ symmetric positive definite, $r\in\R^n$, $r_0\in\R$, $\eta>0$. Its Hessian is the constant matrix
+$H = Q + \eta^{-1} rr^\top \succ 0$, so $f$ is strongly convex and \eqref{eq:P} has a unique solution $x^*$.
+We write $\mu$ and $L$ for the smallest and largest eigenvalues of $H$, and $E = \{d\in\R^n:\sum_i d_i = 0\}$
+for the direction space of the affine hull of $\Delta$.
+
+\section{The water-filling formula}
+
+\begin{proposition}\label{prop:wf}
+For every $y\in\R^n$ there is a unique $\kappa\in\R$ with $\sum_i \max(y_i-\kappa,0) = 1$, and
+$\proj(y)_i = \max(y_i-\kappa, 0)$ for all $i$.
+\end{proposition}
+
+\begin{proof}
+\emph{The level.} Let $g(\kappa) = \sum_i \max(y_i-\kappa,0) - 1$. It is continuous, convex, piecewise linear and
+non-increasing; on $(-\infty, \max_i y_i]$ its slope is $-|\{i: y_i>\kappa\}|\le -1$, so it is strictly decreasing
+there, and $g(\kappa) = -1$ for $\kappa\ge\max_i y_i$. Since $g(\max_i y_i - 1)\ge (\max_i y_i - (\max_i y_i - 1)) - 1 = 0$,
+the intermediate value theorem gives a root in $[\max_i y_i-1, \max_i y_i)$, and strict monotonicity on that interval
+gives uniqueness.
+
+\emph{The projection.} The problem $\min_{x\in\Delta}\frac12\|x-y\|^2$ is strongly convex with affine constraints, so
+the KKT conditions are necessary and sufficient. With multipliers $\nu$ for $\sum_i x_i = 1$ and $\mu_i\ge0$ for
+$x_i\ge0$, stationarity reads $x_i - y_i + \nu - \mu_i = 0$ with $\mu_i x_i = 0$. If $x_i>0$ then $\mu_i=0$ and
+$x_i = y_i-\nu$. If $x_i = 0$ then $\mu_i = \nu - y_i \ge 0$, that is $y_i\le\nu$. In both cases $x_i = \max(y_i-\nu,0)$,
+and $\sum_i x_i = 1$ says that $\nu$ is the root $\kappa$ of $g$.
+\end{proof}
+
+The picture behind the name: the $y_i$ are columns, we lower a horizontal line until exactly one unit of ``water''
+sits above it, and the water above column $i$ is $\proj(y)_i$. Two consequences are used below.
+
+\begin{lemma}[shift invariance]\label{lem:shift}
+For every $c\in\R$, $\proj(y + c\one) = \proj(y)$. In particular $\proj(y) = \proj(\Pi y + \tfrac1n\one)$ where $\Pi$ is
+the orthogonal projector onto $E$.
+\end{lemma}
+\begin{proof}
+If $\kappa$ is the level of $y$, then $\kappa + c$ is the level of $y + c\one$ and $\max(y_i + c - \kappa - c, 0) = \max(y_i-\kappa,0)$.
+\end{proof}
+
+The next characterization was the subsidiary question of the original project; the proof is the one we wrote then.
+
+\begin{proposition}\label{prop:vertices}
+$p = \proj(y)$ if and only if $p\in\Delta$ and $\langle p-y, e_i - p\rangle \ge 0$ for $i=1,\dots,n$.
+\end{proposition}
+\begin{proof}
+The projection onto a closed convex set $K$ is the unique $p\in K$ with $\langle p - y, z - p\rangle\ge0$ for all
+$z\in K$; the vertices $e_i$ belong to $\Delta$, which gives the direct implication. Conversely, any $z\in\Delta$ is
+$z = \sum_i z_i e_i$ with $z_i\ge0$ and $\sum_i z_i=1$, hence
+$\langle p-y, z-p\rangle = \sum_i z_i\langle p-y, e_i-p\rangle \ge 0$.
+\end{proof}
+So $n$ inequalities certify a projection, instead of one for each point of $\Delta$. The test suite uses exactly this check.
+
+\section{Finding the level}
+
+\paragraph{Why the secant method can fail.}
+The original project solves $g(\kappa)=0$ with the secant method started at $\kappa_0 = \max_i y_i$ and
+$\kappa_1 = \max_i y_i - 1$, which bracket the root. The secant method does not keep the bracket, and the slope of $g$
+ranges from $-n$ at $\kappa_1$ (all coordinates active when the $y_i$ are within $1$ of each other) to $-1$ near the
+largest coordinate. Take $n = 10^4$ entries drawn from $\mathcal N(0, 0.01^2)$. Then $g(\kappa_1)\approx 9.6\times10^3$
+while $g(\kappa_0) = -1$, so the first chord lands just left of $\kappa_0$, on the side where $g\approx-1$. From there
+the chords keep pairing a point of the flat part with a point of the steep part, the iterates alternate and
+creep, and after the $100$ allowed iterations the method returns a point with $\sum_i x_i = 0.174$. Nothing in the
+code signals it. On a grid of dimensions and spreads (Figure~\texttt{projection\_failures.png}), the failure rate
+is $0$ for $n\le 10^2$ and for entries of spread $1$, but reaches $88$ to $100\%$ for $n$ between $10^4$ and $10^5$ when the spread is $0.01$ or $0.1$. A bracketing variant
+(regula falsi with the Illinois correction) never failed on the same draws.
+
+\paragraph{A Newton method that cannot fail.}
+The original project also argues that Newton's method does not apply because $g$ is not $C^1$. It does apply,
+with a one-sided slope.
+
+\begin{proposition}\label{prop:newton}
+Let $\kappa_0 = \max_i y_i - 1$ and, while the active set changes,
+\[
+  A_k = \{i : y_i > \kappa_k\},\qquad \kappa_{k+1} = \kappa_k + \frac{g(\kappa_k)}{|A_k|}
+  = \frac{\sum_{i\in A_k} y_i - 1}{|A_k|}.
+\]
+Then $\kappa_0\le\kappa_1\le\dots\le\kappa^*$, the sets $A_k$ are nested and decreasing, and the iteration reaches
+$\kappa^*$ exactly after at most $n$ steps.
+\end{proposition}
+\begin{proof}
+Suppose $\kappa_k\le\kappa^*$, so $g(\kappa_k)\ge0$ and $\kappa_{k+1}\ge\kappa_k$. The number $-|A_k|$ is the slope of $g$
+just to the right of $\kappa_k$, which is a subgradient of the convex function $g$ at $\kappa_k$. Hence
+$g(\kappa)\ge g(\kappa_k) - |A_k|(\kappa-\kappa_k)$ for all $\kappa$, and at $\kappa=\kappa_{k+1}$ the right-hand
+side is $0$: $g(\kappa_{k+1})\ge0$, so $\kappa_{k+1}\le\kappa^*$. Since $\kappa_{k+1}\ge\kappa_k$, $A_{k+1}\subseteq A_k$.
+If $A_{k+1} = A_k$, then $g$ is affine with slope $-|A_k|$ on $[\kappa_k,\kappa_{k+1}]$, so
+$g(\kappa_{k+1}) = g(\kappa_k) - |A_k|(\kappa_{k+1}-\kappa_k) = 0$. Otherwise $|A_k|$ drops by at least one, which can
+happen at most $n-1$ times.
+\end{proof}
+This is in the spirit of Michelot's algorithm~\cite{michelot}. In practice it needs very few steps: at most $15$ over $200$ draws with $n$ from $10$ to $10^6$ and spreads from $10^{-3}$ to $1$, and $3$ to $5$ for standard Gaussian inputs, where it was also the fastest of the six
+methods I implemented (bisection, secant, Illinois, one-sided Newton, sorting~\cite{held,duchi}, random pivot~\cite{duchi,kiwiel}).
+Each step costs one pass over the data, like the secant method.
+
+\section{Projected gradient: what really sets the step and the rate}
+
+The textbook statement for a $\mu$-strongly convex, $L$-smooth $f$ is that projected gradient with step
+$\tau\in(0,2/L)$ converges linearly, and with $\tau = 1/L$, $\|x_k-x^*\|\le(1-\mu/L)^k\|x_0-x^*\|$. On the simplex this
+is pessimistic, because the projection does not see the component of the gradient along $\one$.
+
+\begin{theorem}\label{thm:pg}
+Let $\lambda_-\le\lambda_+$ be the extreme eigenvalues of $H$ restricted to $E$, i.e.\ of $\Pi H\Pi$ on $E$. Then
+$\mu\le\lambda_-$ and $\lambda_+\le L$. For $x_0\in\Delta$ and $0<\tau<2/\lambda_+$, the iterates
+$x_{k+1} = \proj(x_k - \tau\nabla f(x_k))$ satisfy
+\[
+  \|x_{k+1}-x^*\| \le \rho\,\|x_k-x^*\|,\qquad \rho = \max(|1-\tau\lambda_-|, |1-\tau\lambda_+|) < 1 .
+\]
+\end{theorem}
+\begin{proof}
+The bounds on $\lambda_\pm$ follow from the Rayleigh quotient restricted to a subspace. The optimality condition
+$\langle\nabla f(x^*), z-x^*\rangle\ge0$ for all $z\in\Delta$ is the projection characterization of
+$x^* = \proj(x^*-\tau\nabla f(x^*))$. By Lemma~\ref{lem:shift} we may replace $\nabla f$ by $\Pi\nabla f$ in both
+projections. Since $x_k, x^*\in\Delta$, $d_k = x_k - x^*\in E$ and $\Pi\nabla f(x_k) - \Pi\nabla f(x^*) = \Pi H d_k = \Pi H\Pi d_k$.
+The projection onto a convex set is non-expansive, so
+$\|x_{k+1}-x^*\|\le\|(I-\tau\Pi H\Pi)d_k\|$. On $E$ the symmetric operator $I-\tau\Pi H\Pi$ has eigenvalues
+$1-\tau\lambda$ with $\lambda\in[\lambda_-,\lambda_+]$, which gives the bound.
+\end{proof}
+
+\begin{remark}[local rate]
+If the iterates eventually stay on the face $F$ of $\Delta$ that contains $x^*$ in its relative interior (projected
+gradient identifies this face in finitely many steps under strict complementarity~\cite{burke}), the same argument
+applies with $E$ replaced by $E_F = \{d\in E: d_i = 0 \text{ for } x^*_i = 0\}$, with constants $\lambda_\pm^F$.
+\end{remark}
+
+For the 4-asset problem of the original project ($\eta = 10^{-2}$, $r_0 = 0.7\max_i r_i$) the numbers are:
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & smallest & largest \\
+\midrule
+eigenvalues of $H$ & $\mu = 8.55$ & $L = 1377.7$ \\
+$H$ on the plane $E$ & $\lambda_- = 45.8$ & $\lambda_+ = 1107.7$ \\
+$H$ on the face $E_F$ of $x^*$ & $\lambda_-^F = 335.1$ & $\lambda_+^F = 795.5$ \\
+\bottomrule
+\end{tabular}
+\qquad
+\begin{tabular}{lc}
+\toprule
+step limit & $\tau$ \\
+\midrule
+textbook $2/L$ & $1.45\times10^{-3}$ \\
+Theorem~\ref{thm:pg}, $2/\lambda_+$ & $1.81\times10^{-3}$ \\
+observed (bisection on $\tau$) & $1.89\times10^{-3}$ \\
+local, $2/\lambda_+^F$ & $2.51\times10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The step $\tau = 10^{-3}$ that we had picked by trial and error was therefore safe, and steps up to $1.89\times10^{-3}$
+still converge from the uniform portfolio. With $\tau = 1/L$, the observed asymptotic contraction factor of
+$\|x_k-x^*\|$ is $0.75678317$, equal to $1-\lambda_-^F/L$ to all printed digits, against $0.9938$ for the textbook
+rate and $0.9668$ for Theorem~\ref{thm:pg}.
+
+\paragraph{Other first-order methods.} The repository compares projected gradient with FISTA~\cite{fista} (with the
+standard momentum and with the constant momentum $(\sqrt{L}-\sqrt{\mu})/(\sqrt{L}+\sqrt{\mu})$), Frank-Wolfe with exact
+line search, Frank-Wolfe with away steps~\cite{lacoste}, and entropic mirror descent~\cite{beck}. On the 4-asset
+problem, the relative gap $10^{-8}$ is reached after $100$ (projected gradient), $42$ and $35$ (FISTA) and $16$ (away
+steps) iterations. Plain Frank-Wolfe is still $4.9\times10^{-2}$ away after $300$ iterations: $x^*$ has a zero
+coordinate, and without away steps Frank-Wolfe can only shrink that coordinate by mixing in other vertices, so it
+zigzags. Mirror descent never reaches a face exactly. On a 26-stock problem with $\eta = 10^{-3}$, where $L/\mu\approx2.5\times10^5$,
+only the strongly convex FISTA reaches $10^{-8}$ within $3000$ iterations.
+
+\section{The quadratic penalty}
+Writing $\Delta = \{c_i(x)\le0\}$ with $c_i = -x_i$, $c_{n+1} = \sum_i x_i - 1$, $c_{n+2} = 1-\sum_i x_i$, the penalized
+function is $f_\varepsilon = f + \varepsilon^{-1}\sum_i\max(c_i,0)^2 = f + \varepsilon^{-1}\big(\sum_i \max(-x_i,0)^2 + (\sum_i x_i - 1)^2\big)$.
+Stationarity of $f_\varepsilon$ reads
+$\nabla f(x_\varepsilon) = \tfrac2\varepsilon\max(-x_\varepsilon,0) - \tfrac2\varepsilon(\sum_i x_{\varepsilon,i} - 1)\one$,
+to be compared with the KKT conditions $\nabla f(x^*) = \nu^*\one + \mu^*$, $\mu^*\ge0$. If $x_\varepsilon\to x^*$ and
+strict complementarity holds, matching terms gives the first-order prediction
+\[
+  \textstyle\sum_i x_{\varepsilon,i} - 1 \approx -\tfrac\varepsilon2\,\nu^*,\qquad
+  x_{\varepsilon,i}\approx -\tfrac\varepsilon2\,\mu^*_i \ \text{ for the active } i,
+\]
+so the violation is $O(\varepsilon)$ (see~\cite{nocedal}, Chapter~17, for the general theory). On the 4-asset
+problem $\nu^* = 5.359$ and $\mu^*_{\mathrm{MSFT}} = 3.775$: for $\varepsilon = 10^{-4}$ the prediction gives
+$-2.680\times10^{-4}$ and $-1.887\times10^{-4}$, the exact minimizer of $f_\varepsilon$ gives $-2.676\times10^{-4}$
+and $-1.873\times10^{-4}$. The fitted slope of $\log\|x_\varepsilon-x^*\|$ against $\log\varepsilon$ is $0.96$. The price
+is conditioning: the Hessian of $f_\varepsilon$ contains $\tfrac2\varepsilon\one\one^\top$, its condition number grows
+like $1/\varepsilon$, and gradient descent with Armijo backtracking stops reaching $\|\nabla f_\varepsilon\|\le10^{-5}$
+within $2\times10^4$ iterations once $\varepsilon\le3\times10^{-5}$. Between $\varepsilon = 10^{-1}$ and $10^{-3}$ the
+iteration count is not monotone (it dips at $10^{-3}$), which explains an observation of the original project that
+we had commented wrongly at the time.
+
+\section{A units mistake in the portfolio model}
+In the original data, $Q$ is the covariance of daily \emph{closing prices} over 2019 (in dollars squared), while $r$
+is a dimensionless yearly return. The objective then mixes incompatible units, and the solution depends on the
+currency unit: quoting one stock in cents multiplies its row and column of $Q$ by $100$ and changes $x^*$, which no
+sensible risk model should do. Concretely, the price standard deviations of NFLX, MSFT, BA and AIR (AAR Corp.) are
+$34.6$, $15.0$, $24.5$ and $4.7$ dollars, while the volatilities of their daily returns are $34.7\%$, $19.9\%$, $29.0\%$
+and $33.8\%$. The model puts $90\%$ of the budget on AIR, which is simply the cheapest share, and $0\%$ on MSFT, the
+least volatile one. Since $\tfrac12\langle x^*,Qx^*\rangle = 4.6$ is large in these units, the return term barely
+matters: when $r_0$ goes from $0$ to $0.6$, $\langle r, x^*\rangle$ only moves from $0.200$ to $0.211$. With the
+covariance of daily returns (annualized) and the same $\eta$, the optimal return follows the target from $0.07$ to
+$0.48$, the two values where the constraint $x\in\Delta$ takes over (Figure~\texttt{units\_bug.png}).
+
+\begin{thebibliography}{9}
+\bibitem{beck} A. Beck, \emph{First-Order Methods in Optimization}, SIAM, 2017.
+\bibitem{fista} A. Beck and M. Teboulle, A fast iterative shrinkage-thresholding algorithm for linear inverse problems, \emph{SIAM J. Imaging Sci.} 2(1), 2009.
+\bibitem{burke} J. V. Burke and J. J. Mor\'e, On the identification of active constraints, \emph{SIAM J. Numer. Anal.} 25(5), 1988.
+\bibitem{duchi} J. Duchi, S. Shalev-Shwartz, Y. Singer and T. Chandra, Efficient projections onto the $\ell_1$-ball for learning in high dimensions, \emph{ICML}, 2008.
+\bibitem{held} M. Held, P. Wolfe and H. P. Crowder, Validation of subgradient optimization, \emph{Math. Programming} 6, 1974.
+\bibitem{kiwiel} K. C. Kiwiel, Breakpoint searching algorithms for the continuous quadratic knapsack problem, \emph{Math. Programming} 112, 2008.
+\bibitem{lacoste} S. Lacoste-Julien and M. Jaggi, On the global linear convergence of Frank-Wolfe optimization variants, \emph{NeurIPS}, 2015.
+\bibitem{michelot} C. Michelot, A finite algorithm for finding the projection of a point onto the canonical simplex of $\R^n$, \emph{J. Optim. Theory Appl.} 50(1), 1986.
+\bibitem{nocedal} J. Nocedal and S. J. Wright, \emph{Numerical Optimization}, 2nd ed., Springer, 2006.
+\end{thebibliography}
+\end{document}
