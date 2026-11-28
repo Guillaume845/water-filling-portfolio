@@ -182,7 +182,9 @@ async function boot() {
     await py.loadPackage("numpy");
     py.FS.mkdirTree("/home/pyodide/waterfill");
     for (const f of PY_FILES.concat(["../demo_problem.json"])) {
-      const txt = await (await fetch("py/" + f)).text();
+      const resp = await fetch("py/" + f);
+      if (!resp.ok) throw new Error("could not fetch py/" + f + " (" + resp.status + ")");
+      const txt = await resp.text();
       py.FS.writeFile("/home/pyodide/" + f.replace("../", ""), txt);
     }
     py.runPython("import importlib, sys; sys.path.insert(0, '/home/pyodide'); from bridge import *");

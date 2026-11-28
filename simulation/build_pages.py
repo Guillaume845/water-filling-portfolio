@@ -26,6 +26,9 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     for f in FILES:
         shutil.copy(ROOT / "src" / "waterfill" / f, out / f)
+    # GitHub Pages runs Jekyll by default, which skips files starting with "_"
+    # (such as __init__.py). An empty .nojekyll file turns that off.
+    (ROOT / "docs" / ".nojekyll").touch()
     names = ("MSFT", "KO", "NVDA")
     p = Portfolio.from_prices(load_prices("2015-01-01", "2019-12-31", names), r0=0.0, kind="returns")
     data = {"names": names, "Q": p.Q.round(8).tolist(), "r": p.r.round(8).tolist(),
