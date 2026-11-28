@@ -1,0 +1,27 @@
+body { font-family: Georgia, "Times New Roman", serif; color: #222; max-width: 1100px; margin: 0 auto; padding: 1.2em 1.5em 3em; line-height: 1.45; background: #fcfcfa; }
+h1 { font-size: 1.9em; margin-bottom: 0.2em; }
+h2 { font-size: 1.3em; margin-top: 1.8em; border-bottom: 1px solid #ddd; padding-bottom: 0.2em; }
+a { color: #1f5f99; }
+.status { font-family: system-ui, sans-serif; font-size: 0.9em; color: #a15c00; }
+.status.ok { color: #2a7a2a; }
+.row { display: flex; flex-wrap: wrap; gap: 1.2em; align-items: flex-start; }
+.controls { align-items: center; font-family: system-ui, sans-serif; font-size: 0.92em; margin: 0.6em 0; }
+svg, canvas { background: white; border: 1px solid #e3e3e3; border-radius: 4px; }
+#planeA, #planeC { cursor: crosshair; }
+.stack { position: relative; width: 362px; height: 332px; }
+.stack canvas, .stack svg { position: absolute; left: 0; top: 0; }
+.stack svg { background: transparent; }
+.panel { font-family: system-ui, sans-serif; font-size: 0.9em; display: flex; flex-direction: column; gap: 0.55em; min-width: 260px; }
+.panel label { display: flex; flex-direction: column; gap: 0.15em; }
+.checks label { flex-direction: row; align-items: center; gap: 0.35em; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+pre { background: #f3f3f0; padding: 0.6em 0.8em; border-radius: 4px; font-size: 0.85em; margin: 0; white-space: pre-wrap; }
+.lbl { font-family: system-ui, sans-serif; font-size: 11px; fill: #555; }
+.val { font-family: system-ui, sans-serif; font-size: 12px; fill: #08306b; }
+.star { font-size: 20px; fill: #d62728; }
+table { border-collapse: collapse; font-family: system-ui, sans-serif; font-size: 0.88em; margin-top: 0.6em; }
+th, td { padding: 0.3em 0.8em; border-bottom: 1px solid #e5e5e5; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+tr.bad td { color: #b00020; font-weight: 600; }
+button { font-family: system-ui, sans-serif; padding: 0.35em 0.9em; cursor: pointer; }
+footer { margin-top: 3em; font-size: 0.85em; color: #777; }

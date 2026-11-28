@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water filling on the simplex</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Water filling on the simplex</h1>
+  <p>Interactive companion to the <a href="https://github.com/Guillaume845/water-filling-portfolio">water-filling-portfolio</a> repository.
+  Everything below is computed in your browser by the repository's own Python code, running in <a href="https://pyodide.org">Pyodide</a>.</p>
+  <p id="status" class="status">Loading Python and numpy (a few seconds the first time)...</p>
+</header>
+
+<main>
+<section>
+  <h2>1. Project any point</h2>
+  <p>Click anywhere in the plane x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> = 1. The projection onto the triangle is
+  p<sub>i</sub> = max(y<sub>i</sub> &minus; &kappa;, 0), where the water level &kappa; is lowered until exactly one unit of water
+  sits above it (right).</p>
+  <div class="row">
+    <svg id="planeA" width="360" height="330"></svg>
+    <svg id="barsA" width="330" height="330"></svg>
+    <div class="panel">
+      <label><span>Root finder</span>
+        <select id="methodA">
+          <option value="newton">Newton, one-sided slope (Michelot)</option>
+          <option value="sort">sorting</option>
+          <option value="pivot">random pivot</option>
+          <option value="illinois">Illinois</option>
+          <option value="bisection">bisection</option>
+          <option value="secant">secant (original)</option>
+        </select>
+      </label>
+      <pre id="outA">Click in the plane.</pre>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>2. Break the secant method</h2>
+  <p>Draw y with n entries of a given spread and project it. With many close values (try n = 10 000 and spread 0.01),
+  the plain secant method stops after 100 iterations at a point that is not in the simplex, and says nothing.</p>
+  <div class="row controls">
+    <label>n = <span id="nVal"></span><input id="nB" type="range" min="1" max="6" step="0.25" value="4"></label>
+    <label>spread <select id="spreadB"><option>0.001</option><option selected>0.01</option><option>0.1</option><option>1</option></select></label>
+    <label>seed <input id="seedB" type="number" value="0" min="0" style="width:4em"></label>
+    <button id="runB">Project with all six methods</button>
+  </div>
+  <table id="tableB"></table>
+</section>
+
+<section>
+  <h2>3. Descend on the simplex</h2>
+  <p>Three real stocks (MSFT, KO, NVDA, daily returns 2015-2019). Objective:
+  &frac12; x<sup>T</sup>Qx + (&lang;r, x&rang; &minus; r<sub>0</sub>)<sup>2</sup> / (2&eta;). Click to choose the starting portfolio.
+  Projected gradient converges for any step below 2/&lambda;, where &lambda; is the largest curvature of the objective on the plane.</p>
+  <div class="row">
+    <div class="stack">
+      <canvas id="heatC" width="360" height="330"></canvas>
+      <svg id="planeC" width="360" height="330"></svg>
+    </div>
+    <div class="panel">
+      <label><span>target return r<sub>0</sub> = <span id="r0Val"></span></span><input id="r0C" type="range" min="0.05" max="0.65" step="0.01" value="0.47"></label>
+      <label><span>&eta; = <span id="etaVal"></span></span><input id="etaC" type="range" min="-3" max="0" step="0.1" value="-1"></label>
+      <label><span>step = <span id="stepVal"></span> &times; 1/&lambda;</span><input id="stepC" type="range" min="0.2" max="2.4" step="0.05" value="1.8"></label>
+      <label><span>iterations = <span id="iterVal"></span></span><input id="iterC" type="range" min="5" max="300" step="5" value="80"></label>
+      <div class="checks">
+        <label><input type="checkbox" value="pg" checked> <span class="sw" style="background:#1f77b4"></span>projected gradient</label>
+        <label><input type="checkbox" value="fista"> <span class="sw" style="background:#17becf"></span>FISTA</label>
+        <label><input type="checkbox" value="fw" checked> <span class="sw" style="background:#ff7f0e"></span>Frank-Wolfe</label>
+        <label><input type="checkbox" value="afw"> <span class="sw" style="background:#d62728"></span>away-step Frank-Wolfe</label>
+        <label><input type="checkbox" value="md"> <span class="sw" style="background:#9467bd"></span>mirror descent</label>
+      </div>
+      <pre id="outC"></pre>
+    </div>
+  </div>
+</section>
+</main>
+<footer>Guillaume Henrotte. Code under the MIT license.</footer>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
